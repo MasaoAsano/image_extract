@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>extract_excel_images.py 解説書</title>
+<style>
+  :root {
+    --bg: #f5f7f9;
+    --bg-raised: #ffffff;
+    --text: #1b2430;
+    --text-muted: #5b6672;
+    --border: #d7dee3;
+    --accent: #1b6e75;
+    --accent-bg: #e4f0ef;
+    --amber: #c97a3d;
+    --amber-bg: #f7ecdf;
+    --code-bg: #eef1f3;
+    --shadow: 0 1px 2px rgba(27, 36, 48, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12181f;
+      --bg-raised: #1a222b;
+      --text: #e7ecef;
+      --text-muted: #8b99a6;
+      --border: #2b3540;
+      --accent: #4fb6be;
+      --accent-bg: #1c3436;
+      --amber: #e2a567;
+      --amber-bg: #3a2c1c;
+      --code-bg: #202a34;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+
+  header.hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle { color: var(--text-muted); font-size: 16px; max-width: 60ch; }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    font-family: "Consolas", "SF Mono", monospace;
+  }
+  .meta-row span b { color: var(--text); font-weight: 500; }
+
+  nav.toc {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow);
+  }
+  nav.toc .toc-label {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  nav.toc ol {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 24px;
+  }
+  nav.toc li a { color: var(--text); text-decoration: none; font-size: 14.5px; display: flex; gap: 8px; }
+  nav.toc li a:hover { color: var(--accent); }
+  nav.toc li a span { color: var(--text-muted); font-family: "Consolas", "SF Mono", monospace; }
+
+  section { margin-bottom: 48px; }
+
+  h2 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num { font-family: "Consolas", "SF Mono", monospace; font-size: 14px; color: var(--accent); font-weight: 500; }
+
+  h3 { font-size: 16px; font-weight: 700; margin: 24px 0 10px; }
+
+  p { margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+  .lede { font-size: 17px; }
+
+  a { color: var(--accent); }
+
+  code, .mono {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    margin: 0 0 14px;
+  }
+  pre code { background: none; padding: 0; }
+
+  figure { margin: 20px 0; }
+  figure.diagram {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 12px 6px;
+    box-shadow: var(--shadow);
+  }
+  .svg-wrap { overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; min-width: 640px; }
+  figcaption { font-size: 13.5px; color: var(--text-muted); padding: 12px 12px 4px; line-height: 1.7; }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); padding: 2px 12px 0; }
+  .legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+  ol.steps {
+    margin: 0; padding: 0; list-style: none; counter-reset: step;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  ol.steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 14px; }
+  ol.steps li::before {
+    content: counter(step);
+    font-family: "Consolas", "SF Mono", monospace;
+    font-weight: 700; color: var(--accent); background: var(--accent-bg);
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 13.5px;
+  }
+  ol.steps .step-body b { display: block; margin-bottom: 4px; font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0 4px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--text-muted); }
+  td.mono, th.mono { font-family: "Consolas", "SF Mono", monospace; font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+
+  .route-cards { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 18px 0; }
+  .route-card { border: 1px solid var(--border); border-left: 4px solid var(--text-muted); border-radius: 8px; padding: 14px 16px; background: var(--bg-raised); }
+  .route-card.route-b { border-left-color: var(--accent); }
+  .route-card.route-c { border-left-color: var(--amber); }
+  .route-card .route-title { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 6px; }
+  .route-card .route-title .tag { font-family: "Consolas", "SF Mono", monospace; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--code-bg); color: var(--text-muted); }
+  .route-card.route-b .route-title .tag { background: var(--accent-bg); color: var(--accent); }
+  .route-card.route-c .route-title .tag { background: var(--amber-bg); color: var(--amber); }
+  .route-card p { font-size: 14.5px; color: var(--text-muted); margin: 0; }
+
+  .callout { border: 1px solid var(--border); background: var(--bg-raised); border-radius: 10px; padding: 14px 18px; font-size: 14.5px; display: flex; gap: 12px; }
+  .callout.warn { border-color: var(--amber); background: var(--amber-bg); }
+  .callout .icon { flex-shrink: 0; font-size: 18px; line-height: 1.4; }
+
+  .faq dt { font-weight: 700; margin-top: 18px; font-size: 15px; }
+  .faq dd { margin: 5px 0 0; color: var(--text-muted); font-size: 14.5px; }
+  .faq dt::before { content: "Q. "; color: var(--accent); font-family: "Consolas", "SF Mono", monospace; }
+  .faq dd::before { content: "A. "; color: var(--text-muted); font-family: "Consolas", "SF Mono", monospace; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 56px; padding-top: 18px;
+    font-size: 13px; color: var(--text-muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    nav.toc ol { grid-template-columns: 1fr; }
+    ol.steps li { grid-template-columns: 26px 1fr; }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <span class="eyebrow">internal tool guide</span>
+    <h1>Excel画像抽出ツール 解説書</h1>
+    <p class="subtitle">Excelファイルに埋め込まれた画像を、挿入方式にかかわらず一括抽出するPythonスクリプト <code>extract_excel_images.py</code> の解説。</p>
+    <div class="meta-row">
+      <span>対象: <b>extract_excel_images.py</b></span>
+      <span>必要ライブラリ: <b>openpyxl</b></span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <span class="toc-label">Contents</span>
+    <ol>
+      <li><a href="#overview"><span>1</span>これは何をするツールか</a></li>
+      <li><a href="#mechanism"><span>2</span>しくみ:画像の見つけ方</a></li>
+      <li><a href="#usage"><span>3</span>使い方</a></li>
+      <li><a href="#output"><span>4</span>出力の読み方</a></li>
+      <li><a href="#limits"><span>5</span>制限事項・注意点</a></li>
+      <li><a href="#faq"><span>6</span>トラブルシューティング</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2><span class="num">01</span>これは何をするツールか</h2>
+    <p class="lede">Excelファイル(.xlsx / .xlsm)の中に挿入されている画像を、シート・セル単位で自動的に取り出し、1枚ずつのファイルとして書き出すスクリプトです。あわせて「どのシートのどのセルにあった画像か」「近くにどんな文字が書かれていたか」を一覧化した <code>index.xlsx</code> も生成します。</p>
+    <p>設計書や作業手順書など、セルに説明図やスクリーンショットを貼り込んで運用しているExcelから、画像だけを抜き出して別途利用したい(フォルダに保存する、別システムに取り込む、等)場面を想定しています。</p>
+  </section>
+
+  <section id="mechanism">
+    <h2><span class="num">02</span>しくみ:画像の見つけ方</h2>
+    <p>Excelの内部には、画像をセルに結び付ける方式が複数あります。このスクリプトはExcelファイル(実体はZIP)を直接開き、次の3つの経路をすべて確認して画像を集めます。最終的にどの経路でも「画像データ + シート名 + セル位置」の3点セットに揃えてから、ファイル名の生成や周辺テキストの収集といった後続処理に渡します。</p>
+
+    <div class="route-cards">
+      <div class="route-card route-a">
+        <div class="route-title">図形として配置された画像 <span class="tag">DrawingML</span></div>
+        <p>シートに紐づく <code>xl/drawings/drawingN.xml</code> を解析し、図形(グループ化されていても再帰的に)が参照する画像を取得する。</p>
+      </div>
+      <div class="route-card route-b">
+        <div class="route-title">セルに図を挿入した画像 <span class="tag">RichData</span></div>
+        <p>セルの <code>vm</code> 属性から <code>metadata.xml</code> → <code>rdrichvalue.xml</code> → <code>richValueRel.xml</code> の順にたどり、画像本体とセル位置を突き合わせる。Excel365以降の「セルに図を挿入」機能で貼られた画像がこの経路にあたる。</p>
+      </div>
+      <div class="route-card route-c">
+        <div class="route-title">どちらにも属さない画像 <span class="tag">フォールバック</span></div>
+        <p>上記どちらにも参照されていない画像が <code>xl/media/</code> に残っていれば、位置不明として最後にまとめて回収する。行削除などで参照が切れた孤立画像を取り漏らさないための保険。</p>
+      </div>
+    </div>
+
+    <figure class="diagram">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 300" role="img" aria-label="Excelパッケージ内の3つの画像参照経路が、1本の抽出ロジックに合流する図。図形として配置された画像は1ホップで画像に届き、セルに図を挿入した画像は3ホップ(vm→メタデータ→richValueRel)を経由し、どちらにも参照されない画像は未参照分としてxl/mediaから直接回収される。">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+            <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1b6e75" />
+            </marker>
+          </defs>
+
+          <text x="30" y="50" font-size="12" fill="currentColor" opacity="0.6">図形として配置</text>
+          <text x="30" y="150" font-size="12" fill="#1b6e75">セルに図を挿入</text>
+          <text x="30" y="250" font-size="12" fill="currentColor" opacity="0.6">未参照分</text>
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="30" y="28" width="160" height="44" rx="8" />
+          </g>
+          <text x="110" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">drawingN.xml</text>
+          <text x="110" y="61" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">図形アンカー</text>
+
+          <line x1="190" y1="50" x2="665" y2="50" stroke="currentColor" opacity="0.85" marker-end="url(#arrow)" />
+          <text x="427" y="42" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.7">r:embed</text>
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="670" y="28" width="150" height="44" rx="8" />
+          </g>
+          <text x="745" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">xl/media/*</text>
+          <text x="745" y="61" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">埋め込み画像</text>
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="30" y="128" width="160" height="44" rx="8" />
+          </g>
+          <text x="110" y="146" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">セル vm=&quot;k&quot;</text>
+          <text x="110" y="161" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">sheetN.xml</text>
+
+          <line x1="190" y1="150" x2="245" y2="150" stroke="#1b6e75" marker-end="url(#arrowAccent)" />
+          <text x="217" y="142" text-anchor="middle" font-size="10.5" fill="#1b6e75">vm</text>
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="250" y="128" width="170" height="44" rx="8" />
+          </g>
+          <text x="335" y="146" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">metadata.xml</text>
+          <text x="335" y="161" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">rdrichvalue.xml</text>
+
+          <line x1="420" y1="150" x2="475" y2="150" stroke="#1b6e75" marker-end="url(#arrowAccent)" />
+          <text x="447" y="142" text-anchor="middle" font-size="10.5" fill="#1b6e75">画像ID</text>
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="480" y="128" width="170" height="44" rx="8" />
+          </g>
+          <text x="565" y="146" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">richValueRel.xml</text>
+          <text x="565" y="161" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">rId対応表</text>
+
+          <line x1="650" y1="150" x2="665" y2="150" stroke="#1b6e75" marker-end="url(#arrowAccent)" />
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="670" y="128" width="150" height="44" rx="8" />
+          </g>
+          <text x="745" y="146" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">xl/media/*</text>
+          <text x="745" y="161" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">セル内画像</text>
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="250" y="228" width="390" height="44" rx="8" />
+          </g>
+          <text x="445" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">xl/media/ に残る未参照ファイル</text>
+          <text x="445" y="261" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">孤立画像(位置不明として回収)</text>
+
+          <path d="M820,50 C880,50 880,100 850,120" stroke="currentColor" opacity="0.6" fill="none" marker-end="url(#arrow)" />
+          <path d="M820,150 L845,150" stroke="#1b6e75" fill="none" marker-end="url(#arrowAccent)" />
+          <path d="M640,250 C860,250 880,200 850,180" stroke="currentColor" opacity="0.6" fill="none" marker-end="url(#arrow)" />
+
+          <g stroke="currentColor" fill="none">
+            <rect x="850" y="70" width="120" height="160" rx="10" />
+          </g>
+          <text x="910" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">抽出ロジック</text>
+          <text x="910" y="160" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">collect_image</text>
+          <text x="910" y="173" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">_records()</text>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><span class="swatch" style="background:#1b6e75"></span>セルに図を挿入(RichData)の経路</span>
+        <span><span class="swatch" style="background:currentColor;opacity:.6"></span>図形として配置 / 未参照分の経路</span>
+      </div>
+      <figcaption>Excelパッケージ内で画像がセルに結び付く3つの経路と、それらが1本の抽出ロジックに合流する様子。</figcaption>
+    </figure>
+  </section>
+
+  <section id="usage">
+    <h2><span class="num">03</span>使い方</h2>
+
+    <ol class="steps">
+      <li>
+        <div class="step-body">
+          <b>openpyxlを用意する</b>
+          <span>未インストールの場合は事前に入れておく。</span>
+          <pre><code>pip install openpyxl</code></pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <b>コマンドを実行する</b>
+          <span>第1引数に対象ファイル、第2引数(省略可)に出力先フォルダを指定する。省略時は <code>extracted_images</code> フォルダが作成される。</span>
+          <pre><code>python extract_excel_images.py 設計書.xlsx output</code></pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <b>出力フォルダを確認する</b>
+          <span>画像ファイル一式と、一覧表 <code>index.xlsx</code> が生成される。実行中は各画像の抽出ログがコンソールに流れる。</span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="callout warn" style="margin-top:18px;">
+      <span class="icon">⚠</span>
+      <span><code>index.xlsx</code> をExcelで開いたまま再実行すると保存に失敗する(<code>~$index.xlsx</code> のロックファイルが残る)。再実行前に開いているウィンドウを閉じておくこと。</span>
+    </div>
+  </section>
+
+  <section id="output">
+    <h2><span class="num">04</span>出力の読み方</h2>
+
+    <h3>画像ファイル名の規則</h3>
+    <p><code>{連番}_{シート名}_{セル位置}.{拡張子}</code> の形式で保存される。連番は画像の総数に応じて桁数が揃う(2〜3桁)。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ファイル名の例</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">003_設計書_C4.png</td><td>「設計書」シートのC4セルにあった画像</td></tr>
+          <tr><td class="mono">164_不明_位置不明1.jpg</td><td>どのセルにも紐づかなかった1枚目の孤立画像</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><code>index.xlsx</code> の列</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="mono">列</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">連番</td><td>画像ファイル名の先頭番号と一致</td></tr>
+          <tr><td class="mono">シート名</td><td>画像があったシート名。孤立画像は「(不明)」</td></tr>
+          <tr><td class="mono">セル位置</td><td>例: <span class="mono">C4</span>。孤立画像は「位置不明N」</td></tr>
+          <tr><td class="mono">周辺テキスト</td><td>画像の上下左右にある非空セルを、近い順に最大200字まで連結したもの(見出しや説明文を想定)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2><span class="num">05</span>制限事項・注意点</h2>
+    <ul>
+      <li><b>数式セルがそのまま表示される場合がある</b>:「周辺テキスト」は openpyxl の既定動作により、数式の計算結果ではなく数式そのもの(例 <code>=ROW()-3</code>)を拾うことがある。値を優先したい場合は <code>load_workbook(..., data_only=True)</code> への変更を検討する。</li>
+      <li><b>外部リンクのみの画像は対象外</b>: ファイルに埋め込まれていない、外部URLへのリンクだけの画像は取得できない(実体データがファイル内に存在しないため)。</li>
+      <li><b>グループ化された図形内の画像は位置が近似になる</b>: 図形がグループ化されている場合、内部の画像はグループ全体のバウンディングボックスを位置として扱う。</li>
+      <li><b>ファイルサイズに比例して処理時間が伸びる</b>: 画像を多数含むExcelファイルは数百MB規模になりやすく、読み込みに数十秒〜数分かかることがある。</li>
+    </ul>
+  </section>
+
+  <section id="faq">
+    <h2><span class="num">06</span>トラブルシューティング</h2>
+    <dl class="faq">
+      <dt>「画像が見つかりませんでした」と表示される</dt>
+      <dd>指定したファイルに画像が1枚も埋め込まれていない、または全て外部リンクのみの画像である可能性がある。Excel側で画像が本当に埋め込まれているか確認する。</dd>
+
+      <dt>一部の画像だけ「(不明)」「位置不明」になる</dt>
+      <dd>行削除などで、画像を参照していたセル側の情報だけが失われた孤立画像である可能性が高い。抽出自体は成功しているので、画像を目視で確認し、必要ならファイル名を手動でリネームする。</dd>
+
+      <dt>index.xlsx の保存でエラーになる</dt>
+      <dd>同じ出力フォルダの index.xlsx を Excel で開いたままになっていないか確認する(<code>~$index.xlsx</code> の有無で判断できる)。</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <span>extract_excel_images.py 解説書</span>
+    <span>作成: 2026-08-20</span>
+  </footer>
+
+</div>
+</body>
+</html>
