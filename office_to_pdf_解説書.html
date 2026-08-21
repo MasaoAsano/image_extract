@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>office_to_pdf.py 解説書</title>
+<style>
+  :root {
+    --bg: #f5f7f9;
+    --bg-raised: #ffffff;
+    --text: #1b2430;
+    --text-muted: #5b6672;
+    --border: #d7dee3;
+    --accent: #1b6e75;
+    --accent-bg: #e4f0ef;
+    --amber: #c97a3d;
+    --amber-bg: #f7ecdf;
+    --code-bg: #eef1f3;
+    --shadow: 0 1px 2px rgba(27, 36, 48, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12181f;
+      --bg-raised: #1a222b;
+      --text: #e7ecef;
+      --text-muted: #8b99a6;
+      --border: #2b3540;
+      --accent: #4fb6be;
+      --accent-bg: #1c3436;
+      --amber: #e2a567;
+      --amber-bg: #3a2c1c;
+      --code-bg: #202a34;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+
+  header.hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle { color: var(--text-muted); font-size: 16px; max-width: 60ch; }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    font-family: "Consolas", "SF Mono", monospace;
+  }
+  .meta-row span b { color: var(--text); font-weight: 500; }
+
+  nav.toc {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow);
+  }
+  nav.toc .toc-label {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  nav.toc ol {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 24px;
+  }
+  nav.toc li a { color: var(--text); text-decoration: none; font-size: 14.5px; display: flex; gap: 8px; }
+  nav.toc li a:hover { color: var(--accent); }
+  nav.toc li a span { color: var(--text-muted); font-family: "Consolas", "SF Mono", monospace; }
+
+  section { margin-bottom: 48px; }
+
+  h2 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num { font-family: "Consolas", "SF Mono", monospace; font-size: 14px; color: var(--accent); font-weight: 500; }
+
+  h3 { font-size: 16px; font-weight: 700; margin: 24px 0 10px; }
+
+  p { margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+  .lede { font-size: 17px; }
+
+  a { color: var(--accent); }
+
+  code, .mono {
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "Consolas", "SF Mono", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    margin: 0 0 14px;
+  }
+  pre code { background: none; padding: 0; }
+
+  figure { margin: 20px 0; }
+  figure.diagram {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 12px 6px;
+    box-shadow: var(--shadow);
+  }
+  .svg-wrap { overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; min-width: 640px; }
+  figcaption { font-size: 13.5px; color: var(--text-muted); padding: 12px 12px 4px; line-height: 1.7; }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); padding: 2px 12px 0; }
+  .legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+  ol.steps {
+    margin: 0; padding: 0; list-style: none; counter-reset: step;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  ol.steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 14px; }
+  ol.steps li::before {
+    content: counter(step);
+    font-family: "Consolas", "SF Mono", monospace;
+    font-weight: 700; color: var(--accent); background: var(--accent-bg);
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 13.5px;
+  }
+  ol.steps .step-body b { display: block; margin-bottom: 4px; font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0 4px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--text-muted); }
+  td.mono, th.mono { font-family: "Consolas", "SF Mono", monospace; font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+
+  .route-cards { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 18px 0; }
+  .route-card { border: 1px solid var(--border); border-left: 4px solid var(--text-muted); border-radius: 8px; padding: 14px 16px; background: var(--bg-raised); }
+  .route-card.route-b { border-left-color: var(--accent); }
+  .route-card.route-c { border-left-color: var(--amber); }
+  .route-card .route-title { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 6px; }
+  .route-card .route-title .tag { font-family: "Consolas", "SF Mono", monospace; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--code-bg); color: var(--text-muted); }
+  .route-card.route-b .route-title .tag { background: var(--accent-bg); color: var(--accent); }
+  .route-card.route-c .route-title .tag { background: var(--amber-bg); color: var(--amber); }
+  .route-card p { font-size: 14.5px; color: var(--text-muted); margin: 0; }
+
+  .callout { border: 1px solid var(--border); background: var(--bg-raised); border-radius: 10px; padding: 14px 18px; font-size: 14.5px; display: flex; gap: 12px; }
+  .callout.warn { border-color: var(--amber); background: var(--amber-bg); }
+  .callout .icon { flex-shrink: 0; font-size: 18px; line-height: 1.4; }
+
+  .faq dt { font-weight: 700; margin-top: 18px; font-size: 15px; }
+  .faq dd { margin: 5px 0 0; color: var(--text-muted); font-size: 14.5px; }
+  .faq dt::before { content: "Q. "; color: var(--accent); font-family: "Consolas", "SF Mono", monospace; }
+  .faq dd::before { content: "A. "; color: var(--text-muted); font-family: "Consolas", "SF Mono", monospace; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 56px; padding-top: 18px;
+    font-size: 13px; color: var(--text-muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    nav.toc ol { grid-template-columns: 1fr; }
+    ol.steps li { grid-template-columns: 26px 1fr; }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <span class="eyebrow">internal tool guide</span>
+    <h1>Excel/Word PDF化ツール 解説書</h1>
+    <p class="subtitle">フォルダ内のExcel・Wordファイルを、本物のExcel/Wordでレンダリングして一括PDF化するPythonスクリプト <code>office_to_pdf.py</code> の解説。</p>
+    <div class="meta-row">
+      <span>対象: <b>office_to_pdf.py</b></span>
+      <span>必要ライブラリ: <b>pywin32</b> / <b>pymupdf</b></span>
+      <span>実行環境: <b>Windows + Excel/Word</b></span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <span class="toc-label">Contents</span>
+    <ol>
+      <li><a href="#overview"><span>1</span>これは何をするツールか</a></li>
+      <li><a href="#mechanism"><span>2</span>しくみ:変換とページの調整</a></li>
+      <li><a href="#usage"><span>3</span>使い方</a></li>
+      <li><a href="#output"><span>4</span>出力の読み方</a></li>
+      <li><a href="#limits"><span>5</span>制限事項・注意点</a></li>
+      <li><a href="#faq"><span>6</span>トラブルシューティング</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2><span class="num">01</span>これは何をするツールか</h2>
+    <p class="lede">指定したフォルダの中にあるExcelファイル(.xlsx / .xlsm / .xls)とWordファイル(.docx / .docm / .doc)を、種類が混在していても一括でPDFに変換するスクリプトです。1ファイルだけを指定して変換することもできます。</p>
+    <p>変換にはローカルにインストールされたExcel/Word本体を裏で動かして印刷相当の処理を行わせるため、画面表示や実際に印刷した場合と同じ見た目のPDFになります。さらに、印刷ページ割りの都合で発生しがちな「文字も画像も無い真っ白なページ」を変換後に自動で取り除きます。</p>
+  </section>
+
+  <section id="mechanism">
+    <h2><span class="num">02</span>しくみ:変換とページの調整</h2>
+    <p>入力ファイルの拡張子によって、起動するアプリ(Excel / Word)を振り分けます。フォルダ内にExcelしか無ければWordは起動せず、両方混在する場合のみ両方起動します。どちらのアプリを使っても、PDFに書き出した後は同じ後処理(空白ページの自動削除)を通します。</p>
+
+    <div class="route-cards">
+      <div class="route-card route-a">
+        <div class="route-title">Excelファイル <span class="tag">.xlsx / .xlsm / .xls</span></div>
+        <p><code>Excel.Application</code> を起動し、<code>Workbooks.Open</code> で読み取り専用に開いてから <code>ExportAsFixedFormat</code> でPDFに書き出す。</p>
+      </div>
+      <div class="route-card route-b">
+        <div class="route-title">Wordファイル <span class="tag">.docx / .docm / .doc</span></div>
+        <p><code>Word.Application</code> を起動し、<code>Documents.Open</code> で読み取り専用に開いてから <code>ExportAsFixedFormat</code> でPDFに書き出す。考え方はExcelと同じで、呼び出すCOMオブジェクトが違うだけ。</p>
+      </div>
+    </div>
+
+    <figure class="diagram">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 300" role="img" aria-label="Excelファイルの経路とWordファイルの経路が、それぞれのCOMアプリでExportAsFixedFormatを実行した後、共通の空白ページ除去処理に合流し、1つのPDFとして出力される図。">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+            <marker id="arrowAccent2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1b6e75" />
+            </marker>
+          </defs>
+
+          <text x="30" y="50" font-size="12" fill="currentColor" opacity="0.6">Excelファイル</text>
+          <text x="30" y="190" font-size="12" fill="currentColor" opacity="0.6">Wordファイル</text>
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="30" y="28" width="180" height="44" rx="8" />
+          </g>
+          <text x="120" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">.xlsx / .xlsm / .xls</text>
+          <text x="120" y="61" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">入力ファイル</text>
+
+          <line x1="210" y1="50" x2="270" y2="50" stroke="currentColor" opacity="0.85" marker-end="url(#arrow2)" />
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="275" y="28" width="180" height="44" rx="8" />
+          </g>
+          <text x="365" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Excel.Application</text>
+          <text x="365" y="61" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">Workbooks.Open</text>
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="30" y="168" width="180" height="44" rx="8" />
+          </g>
+          <text x="120" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">.docx / .docm / .doc</text>
+          <text x="120" y="201" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">入力ファイル</text>
+
+          <line x1="210" y1="190" x2="270" y2="190" stroke="currentColor" opacity="0.85" marker-end="url(#arrow2)" />
+
+          <g stroke="currentColor" fill="none" opacity="0.85">
+            <rect x="275" y="168" width="180" height="44" rx="8" />
+          </g>
+          <text x="365" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Word.Application</text>
+          <text x="365" y="201" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">Documents.Open</text>
+
+          <path d="M455,50 C520,50 520,110 560,118" stroke="currentColor" opacity="0.6" fill="none" marker-end="url(#arrow2)" />
+          <path d="M455,190 C520,190 520,130 560,122" stroke="currentColor" opacity="0.6" fill="none" marker-end="url(#arrow2)" />
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="565" y="98" width="175" height="44" rx="8" />
+          </g>
+          <text x="652" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">ExportAsFixedFormat</text>
+          <text x="652" y="131" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">アプリ内蔵の印刷処理でPDF化</text>
+
+          <line x1="740" y1="120" x2="790" y2="120" stroke="#1b6e75" marker-end="url(#arrowAccent2)" />
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="795" y="98" width="175" height="44" rx="8" />
+          </g>
+          <text x="882" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">空白ページ除去</text>
+          <text x="882" y="131" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">PyMuPDFで判定・削除</text>
+
+          <path d="M882,142 L882,258 L600,258" stroke="#1b6e75" opacity="0.7" fill="none" marker-end="url(#arrowAccent2)" />
+          <text x="740" y="250" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">テキスト・画像・図形が1つも無いページを削除</text>
+
+          <g stroke="#1b6e75" fill="none">
+            <rect x="480" y="236" width="120" height="44" rx="8" />
+          </g>
+          <text x="540" y="254" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b6e75">出力PDF</text>
+          <text x="540" y="269" text-anchor="middle" font-size="10.5" fill="#1b6e75" opacity="0.8">{ファイル名}.pdf</text>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><span class="swatch" style="background:currentColor;opacity:.6"></span>入力種別ごとの経路(Excel / Word)</span>
+        <span><span class="swatch" style="background:#1b6e75"></span>共通のPDF化・後処理パイプライン</span>
+      </div>
+      <figcaption>Excel/Wordどちらの入力でも、ExportAsFixedFormatによるPDF化と、その後の空白ページ除去という共通の処理を通る。</figcaption>
+    </figure>
+
+    <h3>空白ページが発生する理由と除去のしかた</h3>
+    <p><code>ExportAsFixedFormat</code>はアプリの通常の印刷ページ割りをそのまま使うため、シートの使用済み範囲(UsedRange)が実データより広い場合や、画像・図形が印刷範囲の外側にはみ出している場合などに、文字も画像も無いページが混ざることがある。これを個別ファイルごとに調べて直すのではなく、<b>PDFが出来上がった後にページ単位で内容の有無を検査し、何も無いページだけを一律で削除する</b>方式で対応している。判定基準は「テキストが無い」「画像が無い」「図形の描画が無い」の3つすべてを満たすことで、全ページが該当する場合(判定ミスの暴走を防ぐため)は削除せずそのまま残す。</p>
+  </section>
+
+  <section id="usage">
+    <h2><span class="num">03</span>使い方</h2>
+
+    <ol class="steps">
+      <li>
+        <div class="step-body">
+          <b>必要なライブラリを用意する</b>
+          <span>未インストールの場合は事前に入れておく。</span>
+          <pre><code>pip install pywin32 pymupdf</code></pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <b>コマンドを実行する</b>
+          <span>第1引数に対象ファイルまたはフォルダ、第2引数(省略可)に出力先フォルダを指定する。フォルダ指定時に省略した場合は、対象フォルダの直下に <code>PDF</code> フォルダが作成される。</span>
+          <pre><code>python office_to_pdf.py 資料フォルダ
+python office_to_pdf.py 資料フォルダ 出力先フォルダ
+python office_to_pdf.py 単一ファイル.xlsx</code></pre>
+        </div>
+      </li>
+      <li>
+        <div class="step-body">
+          <b>出力フォルダを確認する</b>
+          <span>元ファイルと同名の <code>.pdf</code> が生成される。実行中は変換の進行状況と、空白ページを削除した件数がコンソールに流れる。</span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="callout warn" style="margin-top:18px;">
+      <span class="icon">⚠</span>
+      <span>変換中は裏でExcel/Wordが(画面には表示されずに)起動する。処理中に対象ファイルを別ウィンドウで開いていると、ロックファイル(<code>~$ファイル名</code>)がある間は自動的にスキップされるので、変換したいファイルは事前に閉じておくこと。</span>
+    </div>
+  </section>
+
+  <section id="output">
+    <h2><span class="num">04</span>出力の読み方</h2>
+
+    <h3>ファイル名の規則</h3>
+    <p>出力ファイル名は <code>{元ファイル名(拡張子を除く)}.pdf</code>。Excel・Wordどちらの入力でも同じ規則。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>入力ファイルの例</th><th>出力ファイルの例</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">社員名鑑.xlsx</td><td class="mono">社員名鑑.pdf</td></tr>
+          <tr><td class="mono">競合調査シート.docx</td><td class="mono">競合調査シート.pdf</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>コンソール表示の意味</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="mono">表示</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">変換中: xxx → xxx.pdf</td><td>そのファイルの変換を開始したことを示す</td></tr>
+          <tr><td class="mono">空白ページ N件を削除</td><td>PDF化後、内容の無いページをN件取り除いたことを示す(0件の場合は表示されない)</td></tr>
+          <tr><td class="mono">失敗: xxx (エラー内容)</td><td>そのファイルの変換に失敗した(他のファイルの処理は継続する)</td></tr>
+          <tr><td class="mono">完了: 成功 X件 / 失敗 Y件</td><td>全体の処理結果。最後に必ず表示される</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2><span class="num">05</span>制限事項・注意点</h2>
+    <ul>
+      <li><b>Windows専用、かつExcel/Wordのインストールが必須</b>: COM経由で実際のExcel/Wordを操作するため、Officeが入っていない環境(サーバー等)では動作しない。</li>
+      <li><b>サブフォルダは対象外</b>: フォルダ指定時に変換されるのは、そのフォルダの直下にあるファイルのみ。サブフォルダの中は再帰的に探索しない。</li>
+      <li><b>マクロは実行されない</b>: .xlsm / .docm を開く際、マクロの自動実行やセキュリティ警告のダイアログでスクリプトが止まらないよう、マクロを強制的に無効化して開いている。マクロの実行結果に依存する見た目(マクロで動的に描画する図表など)は反映されない。</li>
+      <li><b>空白ページ判定は「完全に何も無い」ページのみが対象</b>: 非常に薄い枠線や背景色だけが残っているページは、図形の描画として検出されて「空白ではない」と判定され、削除されずに残ることがある。</li>
+      <li><b>同名のPDFがあれば上書きされる</b>: 出力先に同名ファイルが既にある場合、確認なしで上書きする。</li>
+      <li><b>大きいファイルは変換に時間がかかる</b>: 画像を多数含むExcelファイルなどは、Excel自体の読み込みに数十秒〜数分かかることがある。</li>
+    </ul>
+  </section>
+
+  <section id="faq">
+    <h2><span class="num">06</span>トラブルシューティング</h2>
+    <dl class="faq">
+      <dt>「見つかりません」というExcel/Wordのエラーで失敗する</dt>
+      <dd>ファイルが移動・削除された場合のほか、ネットワークドライブや同期中のOneDriveフォルダなど、Excel/Word側から見て一時的にアクセスできないパスを指定した場合にも起きる。ローカルのパスであれば、相対パス・絶対パスどちらでも動作する(内部で絶対パスに変換している)。</dd>
+
+      <dt>変換中にExcel/Wordの警告ダイアログが表示されて止まっているように見える</dt>
+      <dd>本来は<code>DisplayAlerts</code>を無効化して警告を出さない設定にしているが、ファイル自体が破損している場合など、想定外のダイアログが出て処理が止まることがある。タスクマネージャーでEXCEL.EXE / WINWORD.EXEが残っていないか確認し、残っていれば終了させてから再実行する。</dd>
+
+      <dt>変換後のPDFに空白ページが残っている</dt>
+      <dd>削除対象は「テキスト・画像・図形のいずれも無い」ページのみ。ごく薄い装飾やグリッド線が残っているページは意図的に残している(誤って本来必要なページを消してしまうことを避けるため)。</dd>
+
+      <dt>フォルダ内の一部のファイルだけ変換されない</dt>
+      <dd>対応拡張子(.xlsx / .xlsm / .xls / .docx / .docm / .doc)以外のファイル、および編集中を示すロックファイル(<code>~$</code>で始まるファイル名)は最初から対象外としてスキップしている。</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <span>office_to_pdf.py 解説書</span>
+    <span>作成: 2026-08-21</span>
+  </footer>
+
+</div>
+</body>
+</html>
